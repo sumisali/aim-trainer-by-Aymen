@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aim Trainer - Kovaaks Style</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="menu-screen">
+        <div class="menu-container">
+            <h1>AIM TRAINER</h1>
+            <p class="subtitle">Kovaaks-Style Training</p>
+            
+            <div class="mode-selection">
+                <h2>SELECT MODE</h2>
+                <div class="mode-buttons">
+                    <button class="mode-btn" data-mode="gridshot">
+                        <span class="mode-title">GRIDSHOT</span>
+                        <span class="mode-desc">Fast targets in grid pattern</span>
+                    </button>
+                    <button class="mode-btn" data-mode="tracking">
+                        <span class="mode-title">TRACKING</span>
+                        <span class="mode-desc">Follow moving targets</span>
+                    </button>
+                    <button class="mode-btn" data-mode="flick">
+                        <span class="mode-title">FLICK SHOT</span>
+                        <span class="mode-desc">Quick precision snaps</span>
+                    </button>
+                    <button class="mode-btn" data-mode="reaction">
+                        <span class="mode-title">REACTION TIME</span>
+                        <span class="mode-desc">Click targets as they appear</span>
+                    </button>
+                    <button class="mode-btn" data-mode="speed">
+                        <span class="mode-title">SPEED SHOOT</span>
+                        <span class="mode-desc">Rapid target elimination</span>
+                    </button>
+                    <button class="mode-btn" data-mode="precision">
+                        <span class="mode-title">PRECISION</span>
+                        <span class="mode-desc">Small targets, perfect aim</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h2>SETTINGS</h2>
+                <div class="settings-grid">
+                    <div class="setting">
+                        <label>Duration (seconds)</label>
+                        <select id="duration">
+                            <option value="15">15</option>
+                            <option value="30" selected>30</option>
+                            <option value="60">60</option>
+                            <option value="120">120</option>
+                        </select>
+                    </div>
+                    <div class="setting">
+                        <label>Sensitivity</label>
+                        <input type="range" id="sensitivity" min="1" max="20" value="10">
+                        <span id="sens-value">10</span>
+                    </div>
+                    <div class="setting">
+                        <label>Target Size</label>
+                        <select id="target-size">
+                            <option value="small">Small</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="large">Large</option>
+                        </select>
+                    </div>
+                    <div class="setting">
+                        <label>Target Speed</label>
+                        <select id="target-speed">
+                            <option value="slow">Slow</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="fast">Fast</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controller-status" id="controller-status">
+                <span class="status-icon" id="status-icon">&#127918;</span>
+                <span id="status-text">Connect a controller to use gamepad input</span>
+            </div>
+
+            <button class="start-btn" id="start-btn">START TRAINING</button>
+        </div>
+    </div>
+
+    <div id="game-screen" class="hidden">
+        <div class="game-hud">
+            <div class="hud-item">
+                <span class="hud-label">SCORE</span>
+                <span class="hud-value" id="score">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">HITS</span>
+                <span class="hud-value" id="hits">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">MISSES</span>
+                <span class="hud-value" id="misses">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">ACCURACY</span>
+                <span class="hud-value" id="accuracy">100%</span>
+            </div>
+            <div class="hud-item timer">
+                <span class="hud-label">TIME</span>
+                <span class="hud-value" id="timer">30</span>
+            </div>
+        </div>
+
+        <canvas id="game-canvas"></canvas>
+        
+        <div class="game-crosshair" id="crosshair">
+            <div class="crosshair-h"></div>
+            <div class="crosshair-v"></div>
+            <div class="crosshair-dot"></div>
+        </div>
+
+        <div class="controller-indicator" id="controller-indicator">
+            <div class="stick-visual left" id="left-stick">
+                <div class="stick-dot"></div>
+            </div>
+            <span class="controller-label">Left Stick: Move</span>
+            <span class="controller-label">RT: Shoot</span>
+            <div class="stick-visual right" id="right-stick">
+                <div class="stick-dot"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="results-screen" class="hidden">
+        <div class="results-container">
+            <h1>TRAINING COMPLETE</h1>
+            <div class="results-mode" id="results-mode">GRIDSHOT</div>
+            
+            <div class="results-stats">
+                <div class="result-stat">
+                    <span class="result-label">FINAL SCORE</span>
+                    <span class="result-value big" id="final-score">0</span>
+                </div>
+                <div class="stat-row">
+                    <div class="result-stat">
+                        <span class="result-label">HITS</span>
+                        <span class="result-value" id="final-hits">0</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="result-label">MISSES</span>
+                        <span class="result-value" id="final-misses">0</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="result-label">ACCURACY</span>
+                        <span class="result-value" id="final-accuracy">0%</span>
+                    </div>
+                </div>
+                <div class="stat-row">
+                    <div class="result-stat">
+                        <span class="result-label">TARGETS/SEC</span>
+                        <span class="result-value" id="final-tps">0</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="result-label">AVG REACT</span>
+                        <span class="result-value" id="final-react">0ms</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="result-label">BEST STREAK</span>
+                        <span class="result-value" id="final-streak">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-buttons">
+                <button class="result-btn" id="retry-btn">RETRY</button>
+                <button class="result-btn" id="menu-btn">MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
